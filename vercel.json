@@ -1,0 +1,4 @@
+{
+  "functions": { "api/chat.py": { "includeFiles": "{data/**,sachkart/**}", "maxDuration": 15 } },
+  "outputDirectory": "public"
+}

@@ -1,0 +1,2 @@
+# runtime has ZERO third-party dependencies (pure stdlib + sqlite3 FTS5).
+# optional: llama-cpp-python (local LLM fallback), sentence-transformers + numpy (provided embedder); pytest for tests

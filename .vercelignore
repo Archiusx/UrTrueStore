@@ -1,0 +1,6 @@
+docs/
+tests/
+eval_report.json
+report.md
+.cache/
+__pycache__/
