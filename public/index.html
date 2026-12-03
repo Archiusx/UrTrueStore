@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SachKart – grounded shopping assistant</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1b2430;--mut:#667085;--acc:#1f4e9c;--me:#e8f0ff;--line:#e2e6ee}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--ink:#e8edf4;--mut:#93a0b4;--acc:#6aa0ff;--me:#1c2b45;--line:#273244}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}header b{font-size:18px}header span{color:var(--mut);font-size:13px;margin-left:8px}
+#log{flex:1;overflow:auto;padding:16px;max-width:860px;width:100%;margin:0 auto}
+.m{margin:10px 0;padding:10px 14px;border-radius:12px;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line);background:var(--card)}
+.m.me{background:var(--me);margin-left:15%}.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-bottom:4px}
+.cite{color:var(--acc);font-weight:600}details{margin-top:6px;color:var(--mut);font-size:12px}pre{overflow:auto;margin:6px 0 0}
+form{display:flex;gap:8px;padding:12px 16px;max-width:860px;width:100%;margin:0 auto}input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:inherit;cursor:pointer}.chips{padding:0 16px 8px;max-width:860px;width:100%;margin:0 auto;display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--acc);border:1px solid var(--line);padding:4px 10px;font-size:13px}
+</style></head><body>
+<header><b>SachKart</b><span>Jo catalogue mein nahi, wo hum bolte nahi.</span></header>
+<div id="log"></div>
+<div class="chips" id="chips"></div>
+<form id="f"><input id="q" placeholder="e.g. halka shoes, morning jog ke liye, under 3k" autocomplete="off" autofocus><button>Send</button></form>
+<script>
+let state={};const log=document.getElementById('log'),q=document.getElementById('q');
+const ex=["halka shoes, morning jog ke liye, under 3k","what's the price of the blue running shoe?","do you sell iPhones?","return policy kya hai","cotton shirts under 1500, can I return them?","track my order","under 2k?","actually any color"];
+document.getElementById('chips').innerHTML=ex.map(e=>`<button type="button">${e}</button>`).join('');
+document.getElementById('chips').onclick=e=>{if(e.target.tagName=='BUTTON'){q.value=e.target.textContent;f.requestSubmit()}};
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function add(t,cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html||esc(t);log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+f.onsubmit=async e=>{e.preventDefault();const m=q.value.trim();if(!m)return;q.value='';add(m,'me');const w=add('…','bot');
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,state})});const d=await r.json();state=d.state||state;
+  const body=esc(d.reply).replace(/\[[^\]\n]{1,40}\]/g,s=>`<span class="cite">${s}</span>`);
+  w.innerHTML=`<span class="tag">${d.action}${d.trace?` · ${d.trace.ms} ms · ${d.trace.llm_tokens||0} LLM tokens`:''}</span><br>${body}<details><summary>why this answer</summary><pre>${esc(JSON.stringify({route:d.trace&&d.trace.route,decision:d.trace&&d.trace.decision,filters:d.trace&&d.trace.filters,relaxed:d.trace&&d.trace.relaxed,audit:d.trace&&d.trace.audit,cited:d.cited,state:d.state},null,1))}</pre></details>`;
+ }catch(err){w.textContent='Network error: '+err}};
+</script></body></html>
