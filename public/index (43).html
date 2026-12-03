@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e131a">
+<title>SachKart – grounded shopping assistant</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#17202b;--mut:#657186;--acc:#2456b8;--accbg:#e8effd;--me:#2456b8;--meink:#fff;--line:#e1e6ee;
+--ok:#12794a;--okbg:#e2f6ec;--warn:#9a6200;--warnbg:#fff1d6;--bad:#b3261e;--badbg:#fde7e5;--note:#f3f5f9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e131a;--card:#171f2a;--ink:#e8edf4;--mut:#93a0b4;--acc:#7aa8ff;--accbg:#1d2c47;--me:#2d5bb9;--meink:#fff;--line:#263143;
+--ok:#5fd6a0;--okbg:#14352a;--warn:#f2c260;--warnbg:#3a2d10;--bad:#ff8d85;--badbg:#3c1a18;--note:#1c2532}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;
+padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.ttl{min-width:0;flex:1}.ttl b{display:block;font-size:17px;line-height:1.2}.ttl span{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#newchat{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+#log{flex:1;overflow-y:auto;padding:14px 12px 8px;scroll-behavior:smooth;overscroll-behavior:contain}
+.wrap{max-width:780px;margin:0 auto;width:100%}
+.row{display:flex;margin:10px 0}.row.me{justify-content:flex-end}
+.bub{max-width:94%;padding:10px 13px;border-radius:16px;border:1px solid var(--line);background:var(--card);word-break:break-word}
+.me .bub{background:var(--me);color:var(--meink);border-color:transparent;border-bottom-right-radius:4px;max-width:80%}
+.bot .bub{border-bottom-left-radius:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em;background:var(--accbg);color:var(--acc)}
+.tag.refuse,.tag.error{background:var(--badbg);color:var(--bad)}.tag.clarify{background:var(--warnbg);color:var(--warn)}.tag.policy,.tag.both{background:var(--okbg);color:var(--ok)}
+.ms{font-size:11px;color:var(--mut)}
+.bub p{margin:6px 0}.bub p:first-child{margin-top:0}
+.note{background:var(--note);border-left:3px solid var(--warn);padding:7px 10px;border-radius:8px;font-size:14px;color:var(--mut);margin:6px 0}
+.polh{font-weight:700;margin:8px 0 2px}.pol{background:var(--note);border-radius:10px;padding:8px 10px;font-size:14px;margin:4px 0 8px}
+.cite{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:6px;padding:0 6px;margin:0 2px;white-space:nowrap}
+.cards{display:grid;gap:8px;margin:8px 0}
+.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.card:active{transform:scale(.99)}
+.card .t{font-weight:600;line-height:1.3}.card .l2{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}
+.price{font-size:18px;font-weight:700}.badge{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}
+.rate{font-size:13px;color:var(--mut)}
+.chipsrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kv{font-size:13px;background:var(--note);border-radius:8px;padding:2px 8px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+details{margin-top:8px;font-size:12px;color:var(--mut)}summary{cursor:pointer}pre{overflow:auto;margin:6px 0 0;padding:8px;background:var(--note);border-radius:8px;font-size:11px;white-space:pre-wrap}
+.dots{display:inline-flex;gap:4px;padding:4px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.welcome{text-align:center;color:var(--mut);padding:18px 8px 4px}.welcome h2{margin:0 0 4px;color:var(--ink);font-size:20px}.welcome p{margin:4px 0;font-size:14px}
+footer{background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;background:var(--accbg);color:var(--acc);border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+form{display:flex;gap:8px}
+#q{flex:1;min-width:0;padding:11px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;outline:none}
+#q:focus{border-color:var(--acc)}
+#send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+#send:disabled{opacity:.5}
+</style></head><body>
+<header><div class="logo">S</div><div class="ttl"><b>SachKart</b><span>Jo catalogue mein nahi, wo hum bolte nahi.</span></div><button id="newchat" type="button">New chat</button></header>
+<div id="log"><div class="wrap" id="msgs"></div></div>
+<footer><div class="wrap"><div id="chips"></div>
+<form id="f"><input id="q" placeholder="Product, budget ya policy poochiye…" autocomplete="off" enterkeyhint="send"><button id="send" aria-label="Send">&#10148;</button></form></div></footer>
+<script>
+let state={};try{state=JSON.parse(sessionStorage.getItem('sk_state')||'{}')}catch(e){}
+const msgs=document.getElementById('msgs'),log=document.getElementById('log'),q=document.getElementById('q'),f=document.getElementById('f'),send=document.getElementById('send');
+const ex=["catalogue me konse konse items available hai?","halka shoes, morning jog ke liye, under 3k","what's the price of the blue running shoe?","do you sell iPhones?","return policy kya hai","cotton shirts under 1500, can I return them?","nile joote 2000 tak","track my order","under 2k?","actually any color"];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const chips=document.getElementById('chips');chips.innerHTML=ex.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+chips.onclick=e=>{if(e.target.tagName=='BUTTON')ask(e.target.textContent)};
+function cite(s){return esc(s).replace(/\[[^\]\n]{1,40}\]/g,x=>`<span class="cite">${x}</span>`)}
+function scroll(){requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight})}
+function welcome(){msgs.innerHTML=`<div class="welcome"><h2>Namaste! 👋</h2><p>Main sirf catalogue aur store policy se jawab deta hoon.</p><p>Har price aur policy ke saath proof ID hoti hai, aur jo data mein nahi hai wo main nahi bolta.</p></div>`}
+function stockBadge(s){const c=/out/i.test(s)?'b-bad':/limited|few/i.test(s)?'b-warn':/in stock/i.test(s)?'b-ok':'b-warn';return `<span class="badge ${c}">${esc(s)}</span>`}
+function card(m){return `<button type="button" class="card" data-id="${esc(m[3])}"><div class="t">${esc(m[1])}</div><div class="l2"><span class="price">${esc(m[2])}</span><span class="cite">[${esc(m[3])}]</span>${stockBadge(m[4])}<span class="rate">★ ${esc(m[5])}</span></div></button>`}
+function render(reply){
+ const out=[];let list=[],pol=false;
+ const flush=()=>{if(list.length){out.push(`<div class="cards">${list.join('')}</div>`);list=[]}};
+ for(const raw of reply.split('\n')){const line=raw.trim();if(!line){flush();pol=false;continue}
+  const cm=line.match(/^•\s*(.+?) \((\d+) products?\) — from (₹[\d,.]+) \[([^\]]+)\] to (₹[\d,.]+) \[([^\]]+)\]$/);
+  if(cm){list.push(`<button type="button" class="card" data-cat="${esc(cm[1])}"><div class="t">${esc(cm[1])} <span class="rate">(${esc(cm[2])} products)</span></div><div class="l2"><span class="rate">from</span><span class="price">${esc(cm[3])}</span><span class="cite">[${esc(cm[4])}]</span><span class="rate">to</span><span class="price">${esc(cm[5])}</span><span class="cite">[${esc(cm[6])}]</span></div></button>`);continue}
+  const m=line.match(/^•\s*(.+?)\s—\s(₹[\d,.]+)\s\[([^\]]+)\]\s\|\s(.+?)\s\|\s(.+)$/);
+  if(m){list.push(card(m));continue}
+  flush();
+  if(/^Policy — /.test(line)){out.push(`<div class="polh">${cite(line.replace(/:$/,''))}</div>`);pol=true;continue}
+  if(pol){out.push(`<div class="pol">${cite(line)}</div>`);pol=false;continue}
+  if(/^(Note:|Filter:|\(|Budget |Minimum price|Size |Colour |Material )/.test(line)){out.push(`<div class="note">${cite(line.replace(/^Note:\s*/,''))}</div>`);continue}
+  if(/^(Stock|Brand|Colour|Material|Size|Category):/.test(line)){out.push(`<div class="chipsrow">${line.split(' | ').map(x=>`<span class="kv">${esc(x)}</span>`).join('')}</div>`);continue}
+  if(/^\(Showing /.test(line)||/^Kisi ek ki details/.test(line)){out.push(`<div class="hint">${esc(line)}</div>`);continue}
+  out.push(`<p>${cite(line)}</p>`)}
+ flush();return out.join('')}
+function addMe(t){const d=document.createElement('div');d.className='row me';d.innerHTML=`<div class="bub">${esc(t)}</div>`;msgs.appendChild(d);scroll()}
+function addBot(html){const d=document.createElement('div');d.className='row bot';d.innerHTML=`<div class="bub">${html}</div>`;msgs.appendChild(d);scroll();return d}
+async function ask(m){m=m.trim();if(!m||send.disabled)return;if(msgs.querySelector('.welcome'))msgs.innerHTML='';
+ q.value='';addMe(m);send.disabled=true;const w=addBot('<span class="dots"><i></i><i></i><i></i></span>');
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,state})});
+  const d=await r.json();state=d.state||state;try{sessionStorage.setItem('sk_state',JSON.stringify(state))}catch(e){}const t=d.trace||{};
+  const why=JSON.stringify({llm:{model:t.llm_model,calls:t.llm_calls,tokens:t.llm_tokens,ms:t.llm_ms,error:t.groq_error,narration:t.narration,parse:t.llm_parse,rewritten_from:t.rewritten_from},route:t.route,decision:t.decision,filters:t.filters,relaxed:t.relaxed,audit:t.audit,cited:d.cited,state:d.state},null,1);
+  w.querySelector('.bub').innerHTML=`<div class="meta"><span class="tag ${esc(d.action)}">${esc(d.action)}</span><span class="ms">${t.ms!=null?t.ms+' ms · ':''}${t.llm_tokens||0} LLM tokens</span></div>${render(d.reply||'')}<details><summary>why this answer</summary><pre>${esc(why)}</pre></details>`;
+ }catch(err){w.querySelector('.bub').innerHTML=`<div class="meta"><span class="tag error">error</span></div><p>Server se connect nahi ho paya. Dobara try karein.</p>`}
+ send.disabled=false;scroll();if(matchMedia('(hover:hover)').matches)q.focus()}
+msgs.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(c.dataset.cat)ask('show '+c.dataset.cat);else ask(c.dataset.id+' details')});
+f.onsubmit=e=>{e.preventDefault();ask(q.value)};
+document.getElementById('newchat').onclick=()=>{state={};try{sessionStorage.clear()}catch(e){}welcome();q.value=''};
+welcome();
+</script></body></html>
