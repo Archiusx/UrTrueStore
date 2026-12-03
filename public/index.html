@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef2f9">
+<title>SachKart – grounded shopping assistant</title>
+<style>
+:root{--bg:#eef2f9;--card:#fff;--ink:#1b2230;--mut:#5d6a7e;--acc:#2f6fe4;--navy:#2a3f73;--accbg:#e3ecfb;--line:#dfe5ef;--ok:#1b7a43;--okbg:#d8f3e0;--warn:#8a5a00;--warnbg:#fff0cf;--bad:#b3261e;--badbg:#fbdcd9;--info:#dcebf9}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--card:#18202c;--ink:#e8edf5;--mut:#9aa7ba;--acc:#6ea0ff;--navy:#9bb5f0;--accbg:#1d2c47;--line:#273245;--ok:#6fdca0;--okbg:#14352a;--warn:#f2c260;--warnbg:#3a2d10;--bad:#ff8d85;--badbg:#3c1a18;--info:#1b2c43}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px 6px;max-width:820px;width:100%;margin:0 auto}
+header svg{flex:none;color:var(--navy)}
+.ttl b{display:block;font-size:26px;font-weight:500;line-height:1.1}.ttl span{color:var(--mut);font-size:14px}
+#newchat{margin-left:auto;background:none;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+#log{flex:1;overflow-y:auto;padding:8px 14px;overscroll-behavior:contain}
+.wrap{max-width:820px;margin:0 auto;width:100%}
+.row{display:flex;margin:12px 0}.row.me{justify-content:flex-end}
+.me .bub{background:var(--acc);color:#fff;padding:9px 15px;border-radius:20px 20px 4px 20px;max-width:80%;word-break:break-word}
+.bot .bub{background:var(--card);border-radius:22px;padding:14px;width:100%;box-shadow:0 1px 3px rgba(20,30,60,.08);word-break:break-word}
+.noteb{display:flex;gap:10px;background:var(--info);border-radius:14px;padding:11px 13px;font-size:15px;margin-bottom:12px}
+.noteb svg{flex:none;margin-top:2px;color:var(--navy)}.noteb div+div{margin-top:4px}
+.noteb.warn{background:var(--warnbg)}.noteb.bad{background:var(--badbg)}
+.lead{margin:6px 0 10px;font-size:16px}
+.cards{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.pc{flex:none;width:166px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;scroll-snap-align:start;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.pc:active{transform:scale(.98)}
+.img{height:150px;border-radius:12px;display:grid;place-items:center;background:#eceff4;margin-bottom:10px}
+.pc .t{font-size:17px;line-height:1.25;min-height:42px}
+.pc .pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.pc .pr b{font-size:19px;font-weight:600}
+.bdg{font-size:12px;padding:2px 8px;border-radius:9px;font-weight:500}.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}
+.rt{font-size:14px;color:var(--mut)}.rt i{color:#f5b400;font-style:normal}.id{font-size:14px;color:var(--ink);margin-top:2px}
+.hint{font-size:13px;color:var(--mut);margin:4px 2px 8px}
+.pol{background:var(--accbg);border-radius:14px;padding:11px 13px;margin:6px 0;font-size:15px}.pol b{display:block;margin-bottom:3px}
+.cite{font-size:12px;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:6px;padding:0 6px;white-space:nowrap}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.facts span{background:var(--bg);border-radius:9px;padding:3px 9px;font-size:13px}
+.why{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);color:var(--navy);border:0;border-radius:99px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;margin-top:2px}
+.trace{display:none;margin-top:8px;font-size:12px;background:var(--bg);border-radius:12px;padding:9px;white-space:pre-wrap;overflow:auto;color:var(--mut)}.trace.on{display:block}
+.mini{font-size:12px;color:var(--mut);margin:0 0 6px}
+.shim{font-size:16px;font-weight:500;background:linear-gradient(90deg,var(--mut) 0%,var(--ink) 40%,var(--acc) 50%,var(--ink) 60%,var(--mut) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 1.3s linear infinite;display:inline-block}
+@keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
+.stp{display:flex;flex-direction:column;gap:5px;padding:4px 2px}.stp .d{color:var(--mut);font-size:14px;opacity:.75}.stp .d:before{content:"✓ ";color:var(--ok)}.stp .c:after{content:" ›";color:var(--mut)}
+.dots{display:inline-flex;gap:4px;padding:6px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1;transform:translateY(-3px)}}
+.welcome{text-align:center;color:var(--mut);padding:30px 10px}.welcome h2{color:var(--ink);margin:0 0 6px;font-weight:500}
+footer{padding:6px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;max-height:132px;overflow-y:auto}
+#chips button{background:transparent;color:var(--ink);border:1px solid var(--navy);border-radius:99px;padding:7px 15px;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+form{display:flex;gap:10px;align-items:center;background:#dde3ee;background:color-mix(in srgb,var(--ink) 9%,var(--card));border-radius:99px;padding:6px 6px 6px 22px}
+#q{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;outline:none;padding:8px 0}
+#send{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+#send:disabled{opacity:.5}
+</style></head><body>
+<header>
+<svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h6l5 21h21l4-14H13"/><circle cx="19" cy="39" r="2.5" fill="currentColor"/><circle cx="33" cy="39" r="2.5" fill="currentColor"/><path d="M26 4l1.6 4.4L32 10l-4.4 1.6L26 16l-1.6-4.4L20 10l4.4-1.6z" fill="currentColor" stroke="none"/></svg>
+<div class="ttl"><b>SachKart</b><span>Jo catalogue mein nahi, wo hum bolte nahi.</span></div>
+<button id="newchat" type="button">New chat</button>
+</header>
+<div id="log"><div class="wrap" id="msgs"></div></div>
+<footer><div class="wrap"><div id="chips"></div>
+<form id="f"><input id="q" placeholder="e.g. halka shoes, morning jog ke liye, under 3k" autocomplete="off" enterkeyhint="send"><button id="send" aria-label="Send"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form></div></footer>
+<script>
+let sid=localStorage.getItem('sk_sid');if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));try{localStorage.setItem('sk_sid',sid)}catch(e){}}
+let state={};try{state=JSON.parse(sessionStorage.getItem('sk_state')||'{}')}catch(e){}
+const $=id=>document.getElementById(id),msgs=$('msgs'),log=$('log'),q=$('q'),send=$('send');
+const ex=["halka shoes, morning jog ke liye, under 3k","what's the price of the blue running shoe?","do you sell iPhones?","return policy kya hai","cotton shirts under 1500, can I return them?","track my order","under 2k?","actually any color","catalogue me konse items available hai?"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={blue:'#2f5fd0',black:'#222',white:'#f4f4f4',red:'#d03030',green:'#2f9a52',grey:'#8a929c',yellow:'#e8c52a',pink:'#ee7fb0',brown:'#8a5a38',orange:'#f08a2a',purple:'#8650c8',beige:'#d8c3a0'};
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+$('chips').innerHTML=ex.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+$('chips').onclick=e=>{if(e.target.tagName=='BUTTON')ask(e.target.textContent)};
+function cite(s){return esc(s).replace(/\[[^\]\n]{1,40}\]/g,x=>`<span class="cite">${x}</span>`)}
+const sc=()=>requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight});
+function welcome(){msgs.innerHTML=`<div class="welcome"><h2>Namaste! 👋</h2><p>Main sirf catalogue aur store policy se jawab deta hoon.<br>Har price aur policy ke saath proof ID hoti hai.</p></div>`}
+function art(p){const c=COL[p.colour]||'#9aa7ba',cat=(p.category||'').toLowerCase();
+ let g;if(/shoe|sneaker|sandal/.test(cat))g=`<path d="M6 40c0-6 4-8 9-10l8-12c3 6 8 8 14 10 6 2 14 3 14 10v6H6z"/>`;
+ else if(/headphone/.test(cat))g=`<path d="M12 40V30a20 20 0 0140 0v10M12 36h8v14h-8zM44 36h8v14h-8z"/>`;
+ else if(/watch/.test(cat))g=`<rect x="20" y="16" width="24" height="32" rx="8"/><path d="M26 6h12v10H26zM26 48h12v10H26z"/>`;
+ else if(/bag|pack/.test(cat))g=`<path d="M16 22a16 12 0 0132 0v32H16zM24 38h16v8H24z"/>`;
+ else g=`<rect x="14" y="10" width="36" height="44" rx="9"/>`;
+ return `<div class="img"><svg width="92" height="92" viewBox="0 0 64 64" fill="${c}" stroke="${c==='#f4f4f4'?'#999':'none'}" opacity=".92">${g}</svg></div>`}
+function pcard(p){const s=p.stock||'',k=/out/i.test(s)?'b-bad':/limited|few/i.test(s)?'b-warn':'b-ok';
+ const sb=s?`<span class="bdg ${k}">${esc(/^out/i.test(s)?'Out of Stock':s.replace(/^in stock$/i,'In Stock'))}</span>`:'';
+ const rt=p.rating==null?'no ratings yet':`<i>★</i> ${p.rating}`+(p.reviews?` (${p.reviews} reviews)`:'');
+ return `<button type="button" class="pc" data-id="${esc(p.id)}">${art(p)}<div class="t">${esc(p.title)}</div><div class="pr"><b>${inr(p.price)}</b>${sb}</div><div class="rt">${rt}</div><div class="id">[${esc(p.id)}]</div></button>`}
+const ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+function render(d){
+ const reply=d.reply||'',prods=d.products||[],act=d.action;let notes=[],lead='',pols=[],foot=[],facts='',body=[],cur=null;
+ for(const raw of reply.split('\n')){const l=raw.trim();if(!l){cur=null;continue}
+  if(/^•\s.+\[[^\]]+\]\s\|/.test(l)&&prods.length)continue;
+  if(/^•\s.+\(\d+ products?\) — from/.test(l)){const m=l.match(/^•\s*(.+?) \((\d+) products?\)/);body.push(`<button type="button" class="pc" style="width:auto;flex:1 1 220px" data-cat="${esc(m[1])}"><div class="t" style="min-height:0">${esc(m[1])}</div><div class="rt">${m[2]} products</div></button>`);continue}
+  if(/^Policy — /.test(l)){cur={h:l.replace(/:$/,''),t:''};pols.push(cur);continue}
+  if(cur&&!cur.t){cur.t=l;continue}
+  if(/^(Note:|Filter:|\(Budget|\(Pichhle|Budget |Minimum price|Size |Colour |Material |Aapne used)/.test(l)){notes.push(l.replace(/^Note:\s*/,''));continue}
+  if(/^\(Showing |^Kisi ek ki details/.test(l)){foot.push(l);continue}
+  if(/^(Stock|Brand|Colour|Material|Size|Category):/.test(l)){facts=`<div class="facts">${l.split(' | ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;continue}
+  if(/^Yeh (options|products) mile hain/.test(l)||/products match, aur/.test(l)||/^Nearest in our/.test(l)){lead=l;continue}
+  body.push(`<p class="lead">${cite(l)}</p>`)}
+ let h='';
+ const tone=act==='refuse'?' bad':act==='clarify'?' warn':'';
+ const bm=notes.filter(n=>/^(Budget|Minimum price).*(nahi mila)/.test(n));d._notes=notes;
+ if(bm.length)h+=`<p class="lead">${esc(bm[0].replace(/; nearest options.*$/,'. Nearest options dikha raha hoon:'))}</p>`;
+ if(lead&&prods.length)h+=`<p class="lead">${cite(lead.replace(/\s*\(.*?\)\s*:?$/,':'))}</p>`;
+ h+=pols.map(p=>`<div class="pol"><b>${cite(p.h)}</b>${cite(p.t)}</div>`).join('');
+ h+=body.join('');
+ if(prods.length){const one=prods.length===1&&act==='answer';h+=`<div class="cards">${prods.map(pcard).join('')}</div>`;if(one)h+=facts}
+ else h+=facts;
+ if(foot.length)h+=`<div class="hint">${foot.map(esc).join(' • ')}</div>`;
+ return h}
+function addMe(t){const d=document.createElement('div');d.className='row me';d.innerHTML=`<div class="bub">${esc(t)}</div>`;msgs.appendChild(d);sc()}
+function addBot(html){const d=document.createElement('div');d.className='row bot';d.innerHTML=`<div class="bub">${html}</div>`;msgs.appendChild(d);sc();return d}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function paint(el,list,i){el.innerHTML=`<div class="stp">${list.slice(0,i).map(x=>`<div class="d">${esc(x)}</div>`).join('')}<div class="shim c">${esc(list[i]||'')}…</div></div>`;sc()}
+async function ask(m){m=m.trim();if(!m||send.disabled)return;if(msgs.querySelector('.welcome'))msgs.innerHTML='';
+ q.value='';addMe(m);send.disabled=true;const w=addBot('');const bub=w.querySelector('.bub');paint(bub,['Retrieving memory'],0);const t0=Date.now();
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,state,sid})});
+  const d=await r.json();state=d.state||state;try{sessionStorage.setItem('sk_state',JSON.stringify(state))}catch(e){}
+  const st=(d.steps||[]).slice(0,5);for(let i=0;i<st.length;i++){paint(bub,st,i);await sleep(i==0&&Date.now()-t0>400?120:340)}
+  const t=d.trace||{};const html=render(d);
+  const info={steps:d.steps,memory:t.memory,route:t.route,decision:t.decision,filters:t.filters,relaxed:t.relaxed,notes:d._notes,llm:{model:t.llm_model,calls:t.llm_calls,tokens:t.llm_tokens,parse:t.llm_parse,error:t.groq_error},audit:t.audit,cited:d.cited,latency_ms:t.ms};
+  bub.innerHTML=`${html}<button class="why" type="button">✦ Why this answer</button><div class="trace"><div class="mini">${esc(d.action)} · ${t.ms!=null?t.ms+' ms':''} · ${t.llm_tokens||0} LLM tokens</div>${esc(JSON.stringify(info,null,1))}</div>`;
+ }catch(err){bub.innerHTML=`<div class="noteb bad">${ICON}<div>Server se connect nahi ho paya. Dobara try karein.</div></div>`}
+ send.disabled=false;sc();if(matchMedia('(hover:hover)').matches)q.focus()}
+msgs.addEventListener('click',e=>{const w=e.target.closest('.why');if(w){w.nextElementSibling.classList.toggle('on');return}
+ const c=e.target.closest('.pc');if(!c)return;if(c.dataset.cat)ask('show '+c.dataset.cat);else ask(c.dataset.id+' details')});
+$('f').onsubmit=e=>{e.preventDefault();ask(q.value)};
+$('newchat').onclick=()=>{state={};sid=(crypto.randomUUID?crypto.randomUUID():String(Date.now()));try{localStorage.setItem('sk_sid',sid)}catch(e){}try{sessionStorage.clear()}catch(e){}welcome();q.value=''};
+welcome();
+</script></body></html>
